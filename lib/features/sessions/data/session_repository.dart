@@ -25,6 +25,8 @@ class SessionRepository {
     required String prayer,
     required String gratitude,
     String? sessionDate,
+    String? devotionalId,
+    String? devotionalReference,
   }) async {
     final date =
         sessionDate ?? DateTime.now().toIso8601String().substring(0, 10);
@@ -34,6 +36,8 @@ class SessionRepository {
       prayer: prayer,
       gratitude: gratitude,
       date: date,
+      devotionalId: devotionalId,
+      devotionalReference: devotionalReference,
     );
     await _enqueueSession(
       type: type,
@@ -41,6 +45,7 @@ class SessionRepository {
       prayer: prayer,
       gratitude: gratitude,
       date: date,
+      devotionalId: devotionalId,
     );
   }
 
@@ -50,12 +55,16 @@ class SessionRepository {
     required String prayer,
     required String gratitude,
     required String date,
+    String? devotionalId,
+    String? devotionalReference,
   }) async {
     final draft = SessionDraft(
       response: response,
       prayer: prayer,
       gratitude: gratitude,
       updatedAt: DateTime.now().toUtc().toIso8601String(),
+      devotionalId: devotionalId,
+      devotionalReference: devotionalReference,
     );
     await PrivateStorage.instance.write(
       _draftKey(type, date),
@@ -69,6 +78,7 @@ class SessionRepository {
     required String prayer,
     required String gratitude,
     required String date,
+    String? devotionalId,
     String? completedAt,
   }) async {
     if (!SupabaseConfig.isConfigured) return;
@@ -84,6 +94,7 @@ class SessionRepository {
         'prayer': prayer,
         'gratitude': gratitude,
       },
+      devotionalId: devotionalId,
       completedAt: completedAt,
     );
     await queue.flush();
@@ -94,6 +105,8 @@ class SessionRepository {
     required String response,
     required String prayer,
     required String gratitude,
+    String? devotionalId,
+    String? devotionalReference,
   }) async {
     final now = DateTime.now();
     final completedAt = now.toUtc().toIso8601String();
@@ -104,6 +117,8 @@ class SessionRepository {
       prayer: prayer,
       gratitude: gratitude,
       date: sessionDate,
+      devotionalId: devotionalId,
+      devotionalReference: devotionalReference,
     );
     await _enqueueSession(
       type: type,
@@ -111,6 +126,7 @@ class SessionRepository {
       prayer: prayer,
       gratitude: gratitude,
       date: sessionDate,
+      devotionalId: devotionalId,
       completedAt: completedAt,
     );
 
@@ -118,6 +134,8 @@ class SessionRepository {
       'session_type': type,
       'session_date': sessionDate,
       'completed_at': completedAt,
+      'devotional_id': ?devotionalId,
+      'devotional_reference': ?devotionalReference,
       'responses': {
         'reflection': response,
         'prayer': prayer,

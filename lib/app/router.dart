@@ -6,6 +6,7 @@ import '../features/auth/presentation/onboarding_screen.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/scripture/presentation/scripture_screen.dart';
 import '../features/devotionals/presentation/devotional_screen.dart';
+import '../features/devotionals/domain/devotional.dart';
 import '../features/sessions/presentation/session_screen.dart';
 import '../features/sessions/presentation/session_history_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
@@ -26,7 +27,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/app', builder: (context, state) => const AppShell()),
       GoRoute(
         path: '/app/scripture',
-        builder: (context, state) => const ScriptureScreen(),
+        builder: (context, state) => ScriptureScreen(
+          initialTranslationId: state.uri.queryParameters['translation'],
+          initialBookId: state.uri.queryParameters['book'],
+          initialChapter: int.tryParse(
+            state.uri.queryParameters['chapter'] ?? '',
+          ),
+        ),
       ),
       GoRoute(
         path: '/app/devotional',
@@ -34,9 +41,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/app/sessions/:type',
-        builder: (context, state) => SessionScreen(
-          sessionType: state.pathParameters['type'] ?? 'morning',
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          return SessionScreen(
+            sessionType: state.pathParameters['type'] ?? 'morning',
+            devotional: extra is DailyDevotional ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: '/app/history',

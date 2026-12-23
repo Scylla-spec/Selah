@@ -112,6 +112,7 @@ class SyncQueue {
     required String type,
     required String sessionDate,
     required Map<String, String> responses,
+    String? devotionalId,
     String? completedAt,
   }) async {
     await _modifyOperations((operations) {
@@ -128,6 +129,7 @@ class SyncQueue {
         'session_type': type,
         'session_date': sessionDate,
         'responses': responses,
+        'devotional_id': ?devotionalId,
         'completed_at': ?completedAt,
       });
     });
@@ -269,11 +271,16 @@ class SyncQueue {
         responses.values.any((value) => value is! String)) {
       throw FormatException('Invalid queued session operation.');
     }
+    final devotionalId = operation['devotional_id'];
+    if (devotionalId != null && devotionalId is! String) {
+      throw FormatException('Invalid queued devotional reference.');
+    }
 
     final session = await client
         .from(_sessionTable)
         .upsert({
           'owner_id': userId,
+          'devotional_id': ?devotionalId,
           'session_type': type,
           'session_date': date,
           'status': operation['completed_at'] == null

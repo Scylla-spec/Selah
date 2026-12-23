@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/offline/sync_queue.dart';
+import '../../devotionals/data/devotional_repository.dart';
 import '../../scripture/presentation/scripture_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../testimonies/presentation/testimony_screen.dart';
@@ -202,7 +204,7 @@ class _SyncStatusCardState extends State<_SyncStatusCard> {
   }
 }
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   String? _displayName() {
@@ -217,8 +219,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final dailyState = ref.watch(dailyDevotionalProvider);
+    final daily = dailyState.asData?.value;
     final now = DateTime.now();
     const weekdays = [
       'Monday',
@@ -283,133 +287,115 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFF4EBD8), Color(0xFFE7D5B2)],
-              ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -44,
-                  top: -54,
-                  child: Container(
-                    width: 176,
-                    height: 176,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: SelahColors.forest.withValues(alpha: 0.08),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 132,
-                        height: 132,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: SelahColors.forest.withValues(alpha: 0.035),
-                        ),
-                      ),
-                    ),
-                  ),
+          if (daily != null)
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFF4EBD8), Color(0xFFE7D5B2)],
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.wb_twilight_rounded,
-                            color: SelahColors.forest,
-                            size: 19,
-                          ),
-                          const SizedBox(width: 9),
-                          Text(
-                            'A QUIET MOMENT',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: SelahColors.forest.withValues(alpha: 0.78),
-                              letterSpacing: 1.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const Spacer(),
-                          Icon(
-                            Icons.schedule_rounded,
-                            size: 15,
-                            color: SelahColors.forest.withValues(alpha: 0.7),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '3 min',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: SelahColors.forest.withValues(alpha: 0.8),
-                            ),
-                          ),
-                        ],
+                      const Icon(
+                        Icons.wb_twilight_rounded,
+                        color: SelahColors.forest,
+                        size: 19,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(width: 9),
                       Text(
-                        'Be still\nand know.',
-                        style: theme.textTheme.headlineLarge?.copyWith(
-                          color: SelahColors.forest,
-                          fontSize: 32,
-                          height: 1.06,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: SelahColors.forest.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'PSALM 46:10',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: SelahColors.forest,
-                            letterSpacing: 1.15,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'In a world that asks us to hurry, God invites us to pause, listen and remember His faithfulness.',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: const Color(0xFF34483D),
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: () => context.push('/app/sessions/morning'),
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                        label: const Text('Begin your morning'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(46),
-                          backgroundColor: SelahColors.forest,
-                          foregroundColor: Colors.white,
+                        'A QUIET MOMENT',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: SelahColors.forest.withValues(alpha: 0.78),
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  Text(
+                    daily.title,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: SelahColors.forest,
+                      fontSize: 32,
+                      height: 1.06,
+                    ),
+                  ),
+                  if (daily.reference.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: SelahColors.forest.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        daily.reference.toUpperCase(),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: SelahColors.forest,
+                          letterSpacing: 1.15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Text(
+                    daily.introduction,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: const Color(0xFF34483D),
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () =>
+                        context.push('/app/sessions/morning', extra: daily),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: const Text('Begin your morning'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(46),
+                      backgroundColor: SelahColors.forest,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push('/app/devotional'),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: const Text('Read today’s devotional'),
+                  ),
+                ],
+              ),
+            )
+          else if (dailyState.hasError)
+            Card(
+              child: ListTile(
+                title: const Text('Today’s reflection could not be loaded.'),
+                trailing: IconButton(
+                  tooltip: 'Retry',
+                  onPressed: () => ref.invalidate(dailyDevotionalProvider),
+                  icon: const Icon(Icons.refresh),
                 ),
-              ],
+              ),
+            )
+          else
+            const Card(
+              child: ListTile(
+                title: Text('Loading today’s reflection...'),
+                trailing: CircularProgressIndicator(),
+              ),
             ),
-          ),
           const SizedBox(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -443,7 +429,8 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.wb_sunny_outlined,
                   title: 'Morning',
                   subtitle: 'Read, reflect & pray',
-                  onTap: () => context.push('/app/sessions/morning'),
+                  onTap: () =>
+                      context.push('/app/sessions/morning', extra: daily),
                 ),
               ),
               const SizedBox(width: 12),
@@ -452,7 +439,8 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.nights_stay_outlined,
                   title: 'Evening',
                   subtitle: 'Give thanks & let go',
-                  onTap: () => context.push('/app/sessions/evening'),
+                  onTap: () =>
+                      context.push('/app/sessions/evening', extra: daily),
                 ),
               ),
             ],

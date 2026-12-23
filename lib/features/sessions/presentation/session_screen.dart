@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/offline/sync_queue.dart';
+import '../../devotionals/domain/devotional.dart';
 import '../data/session_repository.dart';
 
 class SessionScreen extends StatefulWidget {
   final String sessionType;
+  final DailyDevotional? devotional;
 
-  const SessionScreen({super.key, required this.sessionType});
+  const SessionScreen({super.key, required this.sessionType, this.devotional});
 
   @override
   State<SessionScreen> createState() => _SessionScreenState();
@@ -22,6 +24,8 @@ class _SessionScreenState extends State<SessionScreen> {
   bool _loaded = false;
   bool _saving = false;
   String? _message;
+  String? _devotionalId;
+  String? _devotionalReference;
 
   String get _title =>
       widget.sessionType == 'evening' ? 'Evening reflection' : 'Morning rhythm';
@@ -29,6 +33,8 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   void initState() {
     super.initState();
+    _devotionalId = widget.devotional?.id;
+    _devotionalReference = widget.devotional?.reference;
     _loadDraft();
   }
 
@@ -39,6 +45,8 @@ class _SessionScreenState extends State<SessionScreen> {
       _responseController.text = draft.response;
       _prayerController.text = draft.prayer;
       _gratitudeController.text = draft.gratitude;
+      _devotionalId ??= draft.devotionalId;
+      _devotionalReference ??= draft.devotionalReference;
     }
     setState(() => _loaded = true);
   }
@@ -55,6 +63,8 @@ class _SessionScreenState extends State<SessionScreen> {
           response: _responseController.text,
           prayer: _prayerController.text,
           gratitude: _gratitudeController.text,
+          devotionalId: _devotionalId,
+          devotionalReference: _devotionalReference,
         );
         if (!mounted) return;
         final pending = await SyncQueue.instance.pendingCount();
@@ -70,6 +80,8 @@ class _SessionScreenState extends State<SessionScreen> {
           response: _responseController.text,
           prayer: _prayerController.text,
           gratitude: _gratitudeController.text,
+          devotionalId: _devotionalId,
+          devotionalReference: _devotionalReference,
         );
         if (!mounted) return;
         final pending = await SyncQueue.instance.pendingCount();
@@ -120,13 +132,30 @@ class _SessionScreenState extends State<SessionScreen> {
                   style: theme.textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Psalm 46:10',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: SelahColors.forest,
-                    fontWeight: FontWeight.w700,
+                if (_devotionalReference != null)
+                  Text(
+                    _devotionalReference!,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: SelahColors.forest,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
+                if (widget.devotional?.passageText.isNotEmpty == true) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.devotional!.passageText,
+                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
+                  ),
+                  if (widget.devotional?.attributionText != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.devotional!.attributionText!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SelahColors.slate,
+                      ),
+                    ),
+                  ],
+                ],
                 const SizedBox(height: 24),
                 _PromptField(
                   controller: _responseController,
